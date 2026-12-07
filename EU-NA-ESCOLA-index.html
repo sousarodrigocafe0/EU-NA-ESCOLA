@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>EU NA ESCOLA 3D</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101827;color:#fff;font-family:system-ui,Arial}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}.top{display:flex;justify-content:space-between;gap:8px;padding:12px}
+.pill{background:#101827dd;border:1px solid #ffffff30;border-radius:14px;padding:9px 12px;font-weight:700;box-shadow:0 3px 12px #0005}
+#mission{position:absolute;top:66px;left:12px;max-width:230px;font-size:13px;line-height:1.35}
+#message{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:#101827ee;border:1px solid #ffffff40;border-radius:14px;padding:12px 16px;text-align:center;max-width:85%;display:none}
+#controls{position:absolute;bottom:18px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:end;pointer-events:auto}
+.pad{display:grid;grid-template-columns:54px 54px 54px;grid-template-rows:54px 54px;gap:5px}
+.ctrl,.action{border:1px solid #ffffff55;background:#14233ddd;color:white;border-radius:14px;font-size:22px;font-weight:800;touch-action:none;user-select:none}
+.ctrl:active,.action:active{background:#385c89}#up{grid-column:2}#left{grid-column:1;grid-row:2}#down{grid-column:2;grid-row:2}#right{grid-column:3;grid-row:2}
+.actions{display:flex;flex-direction:column;gap:8px;align-items:end}.action{font-size:14px;padding:13px 15px;min-width:112px}
+#start{position:fixed;inset:0;background:linear-gradient(#08111ddd,#101827f2);display:flex;align-items:center;justify-content:center;padding:22px;text-align:center;z-index:5}
+.panel{max-width:430px;background:#18263a;border:1px solid #ffffff35;border-radius:22px;padding:24px;box-shadow:0 15px 50px #0008}
+.panel h1{font-size:32px;margin:0 0 8px}.panel p{line-height:1.5;color:#d5deea}
+#play{background:#16a36b;color:#fff;border:0;border-radius:13px;padding:14px 28px;font-size:18px;font-weight:800}.small{font-size:12px;color:#aab8c9}
+</style>
+</head>
+<body>
+<div id="start"><div class="panel"><div style="font-size:44px">🏫</div><h1>EU NA ESCOLA 3D</h1><p>Explora a escola, conhece os espaços e completa pequenas missões para ganhar dinheiro escolar.</p><p><b>Controlos:</b> usa as setas no telemóvel ou WASD no computador. Aproxima-te dos locais e toca em INTERAGIR.</p><button id="play">ENTRAR NA ESCOLA</button><p class="small">Protótipo 3D para navegador · Requer ligação à internet</p></div></div>
+<div id="hud"><div class="top"><div class="pill">🏫 EU NA ESCOLA</div><div class="pill" id="cash">💵 0 Kz</div></div>
+<div id="mission" class="pill">🎯 Missão: explora o pátio da escola.</div><div id="message"></div>
+<div id="controls"><div class="pad"><button class="ctrl" id="up">▲</button><button class="ctrl" id="left">◀</button><button class="ctrl" id="down">▼</button><button class="ctrl" id="right">▶</button></div>
+<div class="actions"><button class="action" id="interact">INTERAGIR</button><button class="action" id="jump">SALTAR</button></div></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ac8e8);scene.fog=new THREE.Fog(0x9ac8e8,35,100);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,200);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x52634c,2));
+const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-15,25,12);sun.castShadow=true;scene.add(sun);
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.85});
+function cube(x,y,z,w,h,d,color){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+cube(0,-.35,0,100,.5,100,0x6d9b58);cube(0,-.05,0,18,.12,15,0xc5b58e);cube(0,0,-16,30,.2,14,0x9d9d9d);
+function building(x,z,w,d,color){cube(x,0,z,w,5,d,color);cube(x,5,z,w,.35,d,0x35445a);cube(x,2.4,z+d/2+.08,w*.42,2.4,.16,0x6a4530);for(let i=-1;i<=1;i++)cube(x+i*w*.28,2.8,z+d/2+.1,1.5,1.3,.12,0x8ed0e8)}
+building(-10,-13,13,8,0xd9b77e);building(11,-13,11,8,0xd8e0e8);building(0,-29,25,7,0xd9b77e);building(-23,-17,7,7,0xb8d8df);
+cube(-18,0,-4,3,.1,24,0xb7a47d);cube(18,0,-4,3,.1,24,0xb7a47d);
+for(let i=0;i<10;i++){let x=-25+(i%5)*12,z=8+Math.floor(i/5)*9;const t=new THREE.Mesh(new THREE.CylinderGeometry(.25,.35,2,8),mat(0x76502d));t.position.set(x,1,z);scene.add(t);const c=new THREE.Mesh(new THREE.SphereGeometry(1.5,10,8),mat(0x2d8549));c.position.set(x,3,z);scene.add(c)}
+for(let i=0;i<3;i++){cube(-6+i*6,.5,3,2,.15,.6,0x8b5a32);cube(-6+i*6,.1,3,.15,.8,.15,0x55402e);cube(-4.2+i*6,.1,3,.15,.8,.15,0x55402e)}
+const markers=[{x:-23,z:-11,task:'Limpar as casas de banho',reward:300},{x:0,z:1,task:'Arrumar o pátio da escola',reward:200},{x:-10,z:-13,task:'Visitar as salas de aula',reward:100}].map(m=>({...m,done:false}));
+for(const m of markers){const r=new THREE.Mesh(new THREE.TorusGeometry(1,.12,8,24),new THREE.MeshBasicMaterial({color:0xffd34e}));r.rotation.x=Math.PI/2;r.position.set(m.x,.18,m.z);scene.add(r);const b=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1.8,8),new THREE.MeshBasicMaterial({color:0xffd34e,transparent:true,opacity:.45}));b.position.set(m.x,1,m.z);scene.add(b)}
+function student(x,z,color){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.35,.8,4,8),mat(color));body.position.y=1;g.add(body);const h=new THREE.Mesh(new THREE.SphereGeometry(.27,12,10),mat(0x8b5a3c));h.position.y=1.75;g.add(h);g.position.set(x,0,z);scene.add(g)}
+student(-3,-5,0x3467a8);student(5,-7,0xb34d4d);student(13,1,0x3467a8);student(-13,2,0x3467a8);
+const player=new THREE.Group();const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.8,4,8),mat(0x2462a8));torso.position.y=1;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),mat(0x9a684b));head.position.y=1.75;player.add(head);player.position.set(0,0,8);scene.add(player);
+let cash=0,vy=0,onGround=true,messageTimer;const keys={},moving={};const cashEl=document.querySelector('#cash'),mission=document.querySelector('#mission'),msg=document.querySelector('#message');
+function say(t){msg.textContent=t;msg.style.display='block';clearTimeout(messageTimer);messageTimer=setTimeout(()=>msg.style.display='none',2600)}
+function moveDir(id,dir){const b=document.getElementById(id);const start=e=>{e.preventDefault();moving[dir]=true},stop=e=>{e.preventDefault();moving[dir]=false};b.addEventListener('pointerdown',start);b.addEventListener('pointerup',stop);b.addEventListener('pointerleave',stop);b.addEventListener('pointercancel',stop)}
+moveDir('up','forward');moveDir('down','back');moveDir('left','left');moveDir('right','right');
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+document.querySelector('#jump').onclick=()=>{if(onGround){vy=7;onGround=false}};
+function interact(){let near=null,dist=999;for(const m of markers){const d=Math.hypot(player.position.x-m.x,player.position.z-m.z);if(d<4&&d<dist){near=m;dist=d}}if(!near){say('Aproxima-te de um marcador amarelo para iniciar uma missão.');return}if(near.done){say('Esta missão já foi concluída. Explora a escola!');return}near.done=true;cash+=near.reward;cashEl.textContent='💵 '+cash+' Kz';say('Missão concluída: '+near.task+'. Ganhaste '+near.reward+' Kz!');mission.textContent='🎯 Próximo: continua a explorar a escola.'}
+document.querySelector('#interact').onclick=interact;document.querySelector('#play').onclick=()=>{document.querySelector('#start').style.display='none';say('Bem-vindo! Explora a escola e procura os marcadores amarelos.')};
+camera.position.set(0,5,15);const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);let f=(keys.w||keys.arrowup||moving.forward?1:0)-(keys.s||keys.arrowdown||moving.back?1:0);let side=(keys.d||keys.arrowright||moving.right?1:0)-(keys.a||keys.arrowleft||moving.left?1:0);const speed=6,len=Math.hypot(f,side)||1;player.position.x+=side/len*speed*dt;player.position.z-=f/len*speed*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-43,43);player.position.z=THREE.MathUtils.clamp(player.position.z,-43,43);if(f||side)player.rotation.y=Math.atan2(side,-f);vy-=18*dt;player.position.y+=vy*dt;if(player.position.y<0){player.position.y=0;vy=0;onGround=true}camera.position.lerp(new THREE.Vector3(player.position.x,player.position.y+5.2,player.position.z+8.5),.09);camera.lookAt(player.position.x,player.position.y+1,player.position.z);renderer.render(scene,camera)}
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
